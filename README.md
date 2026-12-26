@@ -284,3 +284,11 @@ ship/no-ship decision.
 - **Continuous evaluation on production traffic** (with consent/anonymization) — the current
   suite is all offline/synthetic probes; sampling real (anonymized) production conversations for
   periodic human evaluation would catch drift the fixed probe sets can't.
+
+## Interactive browser demo
+
+[Open Qwen3-8B training explorer](https://portfoliork-gamma.vercel.app/demos/qwen3-fine-tuning.html)
+
+Scrub through the logged observations from a Tesla T4 fine-tuning run. The curve shows individual training losses. This explorer reads saved metrics and does not run inference.
+
+Open [the standalone HTML file](browser-demo/index.html) locally to try it offline. It runs entirely in the browser without a server, account or API key.

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen3-8B training explorer · Rahul Kadyan</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--t:#ecadff;--rule:#2d3040}
+body{background:radial-gradient(ellipse at 80% -20%,#292347,transparent 58%),#090a10;color:#f6f6fe;min-height:100vh;margin:0;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1100px,89%);margin:auto;padding-bottom:65px}
+header,footer,.line{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--rule)}
+a{color:inherit;text-decoration:none;font-size:15px}
+a:hover{color:var(--t);text-decoration:underline}
+h1{font-size:clamp(34px,5vw,66px);letter-spacing:-.06em;line-height:1.1;margin:12px 0 18px}
+p,footer{color:#b7bbcb;max-width:730px;margin:0}
+small{display:block;color:var(--t);font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.1em}
+main>small{margin-top:55px}
+section{display:grid;grid-template-columns:2fr 3fr;gap:21px;margin:34px 0}
+form,article{background:#12141ef2;border:1px solid var(--rule);border-radius:20px;padding:clamp(20px,3vw,34px);min-width:0;overflow-wrap:anywhere}
+article{background:linear-gradient(150deg,color-mix(in srgb,var(--t) 9%,#141522),#10111a)}
+label{display:block;font-size:14px;margin-top:16px;color:#d3d4e2}
+select,input,textarea,button{display:block;max-width:100%;width:100%;border-radius:9px;font:inherit;color:inherit;background:#0c0d15;border:1px solid #393948;padding:10px;margin-top:6px;accent-color:var(--t)}
+textarea{resize:vertical;min-height:165px;font:14px/1.6 monospace}
+input[type=range]{padding:0;margin:14px 0;cursor:ew-resize}
+button{cursor:pointer;background:var(--t);color:#10131a;font-weight:650;margin-top:20px}
+button:hover{filter:brightness(1.15)}
+h2{margin:10px 0 16px;letter-spacing:-.04em;font-size:clamp(24px,3vw,38px);line-height:1.25}
+.line{flex-wrap:wrap;border-top:1px solid #ffffff20;padding:12px 0;color:#c8cbd9;font-size:15px}
+b{color:var(--t)}
+.chart{width:100%;display:block;margin:22px 0;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 25%)}
+footer{font-size:13px}
+@media(max-width:740px){section{grid-template-columns:1fr}main>small{margin-top:34px}header{height:66px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://portfoliork-gamma.vercel.app/projects/qwen3-fine-tuning">← Case study</a><a href="https://github.com/soulrahulrk/model-finetune">GitHub source ↗</a></header>
+<small>Interactive demo &nbsp; / &nbsp; QLoRA</small><h1>Qwen3-8B training explorer</h1>
+<p>Scrub through the logged observations from a Tesla T4 fine-tuning run. The curve shows individual training losses. This explorer reads saved metrics and does not run inference.</p>
+<section>
+<form><small>Training log</small><label>Observation<input type="range" id="step" min="1" value="1"></label><p>139 training examples · 16 validation examples · 3 epochs</p></form>
+<article aria-live="polite"><small>Loss by observation</small><div id="results"></div></article>
+</section>
+<footer>Runs in your browser. Inputs stay on this device and reset on reload.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const form=document.querySelector('form');
+const data=[{"loss": "2.009", "grad_norm": "0.7635", "learning_rate": "0", "epoch": "0.05714"}, {"loss": "3.329", "grad_norm": "1.162", "learning_rate": "6.667e-05", "epoch": "0.1143"}, {"loss": "1.972", "grad_norm": "0.8259", "learning_rate": "0.0001333", "epoch": "0.1714"}, {"loss": "2.061", "grad_norm": "0.9145", "learning_rate": "0.0002", "epoch": "0.2286"}, {"loss": "1.918", "grad_norm": "0.6879", "learning_rate": "0.0001992", "epoch": "0.3429"}, {"loss": "1.529", "grad_norm": "0.4162", "learning_rate": "0.0001983", "epoch": "0.4"}, {"loss": "2.284", "grad_norm": "0.4494", "learning_rate": "0.000197", "epoch": "0.4571"}, {"loss": "1.016", "grad_norm": "0.1698", "learning_rate": "0.0001953", "epoch": "0.5143"}, {"loss": "1.628", "grad_norm": "0.4063", "learning_rate": "0.0001932", "epoch": "0.5714"}, {"loss": "1.908", "grad_norm": "0.4461", "learning_rate": "0.0001908", "epoch": "0.6286"}, {"loss": "1.303", "grad_norm": "0.2592", "learning_rate": "0.0001881", "epoch": "0.6857"}, {"loss": "1.02", "grad_norm": "0.2282", "learning_rate": "0.000185", "epoch": "0.7429"}, {"loss": "1.633", "grad_norm": "0.331", "learning_rate": "0.0001816", "epoch": "0.8"}, {"loss": "2.016", "grad_norm": "0.6884", "learning_rate": "0.0001779", "epoch": "0.8571"}, {"loss": "1.488", "grad_norm": "0.4176", "learning_rate": "0.0001739", "epoch": "0.9143"}, {"loss": "1.032", "grad_norm": "0.216", "learning_rate": "0.0001696", "epoch": "0.9714"}, {"loss": "2.05", "grad_norm": "0.7873", "learning_rate": "0.0001651", "epoch": "1"}, {"loss": "1.617", "grad_norm": "0.3509", "learning_rate": "0.0001603", "epoch": "1.057"}, {"loss": "0.961", "grad_norm": "0.2312", "learning_rate": "0.0001552", "epoch": "1.114"}, {"loss": "1.424", "grad_norm": "0.3634", "learning_rate": "0.00015", "epoch": "1.171"}, {"loss": "1.321", "grad_norm": "0.2992", "learning_rate": "0.0001446", "epoch": "1.229"}, {"loss": "1.138", "grad_norm": "0.2559", "learning_rate": "0.000139", "epoch": "1.286"}, {"loss": "1.132", "grad_norm": "0.3093", "learning_rate": "0.0001332", "epoch": "1.343"}, {"loss": "1.746", "grad_norm": "0.3975", "learning_rate": "0.0001274", "epoch": "1.4"}, {"loss": "0.9908", "grad_norm": "0.2782", "learning_rate": "0.0001214", "epoch": "1.457"}, {"loss": "1.003", "grad_norm": "0.2904", "learning_rate": "0.0001153", "epoch": "1.514"}, {"loss": "1.481", "grad_norm": "0.5057", "learning_rate": "9.692e-05", "epoch": "1.686"}, {"loss": "1.048", "grad_norm": "0.3514", "learning_rate": "9.077e-05", "epoch": "1.743"}, {"loss": "1.101", "grad_norm": "0.3841", "learning_rate": "8.466e-05", "epoch": "1.8"}, {"loss": "1.554", "grad_norm": "0.4998", "learning_rate": "7.861e-05", "epoch": "1.857"}, {"loss": "1.474", "grad_norm": "0.4358", "learning_rate": "7.263e-05", "epoch": "1.914"}, {"loss": "0.7638", "grad_norm": "0.2935", "learning_rate": "6.676e-05", "epoch": "1.971"}, {"loss": "1.881", "grad_norm": "1.098", "learning_rate": "6.102e-05", "epoch": "2"}, {"loss": "0.9312", "grad_norm": "0.3189", "learning_rate": "5.543e-05", "epoch": "2.057"}, {"loss": "0.9738", "grad_norm": "0.4132", "learning_rate": "5e-05", "epoch": "2.114"}, {"loss": "1.043", "grad_norm": "0.3816", "learning_rate": "4.476e-05", "epoch": "2.171"}, {"loss": "0.9006", "grad_norm": "0.2914", "learning_rate": "3.974e-05", "epoch": "2.229"}, {"loss": "0.8859", "grad_norm": "0.2635", "learning_rate": "3.494e-05", "epoch": "2.286"}, {"loss": "1.211", "grad_norm": "0.4937", "learning_rate": "3.039e-05", "epoch": "2.343"}, {"loss": "1.118", "grad_norm": "0.4256", "learning_rate": "2.61e-05", "epoch": "2.4"}, {"loss": "0.8495", "grad_norm": "0.3601", "learning_rate": "2.209e-05", "epoch": "2.457"}, {"loss": "0.9863", "grad_norm": "0.4036", "learning_rate": "1.838e-05", "epoch": "2.514"}, {"loss": "1.485", "grad_norm": "0.4791", "learning_rate": "1.19e-05", "epoch": "2.629"}, {"loss": "0.7915", "grad_norm": "0.3575", "learning_rate": "9.153e-06", "epoch": "2.686"}, {"loss": "1.065", "grad_norm": "0.387", "learning_rate": "6.753e-06", "epoch": "2.743"}, {"loss": "0.9756", "grad_norm": "0.3952", "learning_rate": "4.706e-06", "epoch": "2.8"}, {"loss": "1.568", "grad_norm": "0.4776", "learning_rate": "3.02e-06", "epoch": "2.857"}, {"loss": "0.9568", "grad_norm": "0.3932", "learning_rate": "1.703e-06", "epoch": "2.914"}, {"loss": "1.513", "grad_norm": "0.5048", "learning_rate": "7.579e-07", "epoch": "2.971"}];
+const results=$('results');
+function add(tag,text,parent=results){
+ const el=document.createElement(tag);
+ el.textContent=text;parent.append(el);return el;
+}
+function line(label,value){
+ const row=add('div','');row.className='line';
+ add('span',label,row);add('b',value,row);
+}
+function choices(id,labels){
+ labels.forEach((label,i)=>$(id).add(new Option(label,i)));
+}
+function plot(series,index){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 500 160');svg.setAttribute('class','chart');svg.setAttribute('aria-hidden','true');
+ const mx=Math.max(...series),mn=Math.min(...series);
+ const points=series.map((n,i)=>[8+484*i/Math.max(series.length-1,1),150-140*(n-mn)/(mx-mn||1)]);
+ const path=document.createElementNS(svg.namespaceURI,'polyline');
+ path.setAttribute('points',points.join(' '));path.setAttribute('stroke','var(--t)');path.setAttribute('stroke-width','2.5');path.setAttribute('fill','none');svg.append(path);
+ const dot=document.createElementNS(svg.namespaceURI,'circle');
+ dot.setAttribute('cx',points[index][0]);dot.setAttribute('cy',points[index][1]);dot.setAttribute('r','6');dot.setAttribute('fill','white');svg.append(dot);results.append(svg);
+}
+$('step').max=data.length;$('step').value=data.length;
+function update(){
+ results.replaceChildren();
+ const i=+$('step').value-1,d=data[i];
+add('h2','Loss '+d.loss);plot(data.map(r=>+r.loss),i);
+line('Observation', (i+1)+' of '+data.length);line('Epoch',d.epoch);line('Learning rate',d.learning_rate);line('Gradient norm',d.grad_norm);
+line('Final evaluation loss','1.502');line('Trainable parameters','0.53%');
+}
+form.onsubmit=e=>e.preventDefault();
+form.oninput=update;
+update();
+</script>
+</body></html>
