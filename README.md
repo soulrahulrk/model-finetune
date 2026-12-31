@@ -289,6 +289,6 @@ ship/no-ship decision.
 
 [Open Qwen3-8B training explorer](https://portfoliork-gamma.vercel.app/demos/qwen3-fine-tuning.html)
 
-Scrub through the logged observations from a Tesla T4 fine-tuning run. The curve shows individual training losses. This explorer reads saved metrics and does not run inference.
+Explore the recorded Tesla T4 run. Switch between raw samples and a trailing five-point mean, compare any observation with a pinned baseline and download the raw CSV. The demo reads saved metrics without running inference.
 
 Open [the standalone HTML file](browser-demo/index.html) locally to try it offline. It runs entirely in the browser without a server, account or API key.

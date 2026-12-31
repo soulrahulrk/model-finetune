@@ -112,3 +112,32 @@ h1 span {
     font-size: 13px;
   }
 }
+
+.control-bar {
+  margin-top: 14px;
+}
+.tool-link {
+  color: var(--accent);
+  font-weight: 600;
+  background: transparent;
+  padding: 10px 2px;
+  cursor: pointer;
+}
+.tool-link:hover {
+  text-decoration: underline;
+}
+.comparison {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  gap: 10px;
+}
+.comparison strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.control-bar {
+  gap: 8px;
+}
